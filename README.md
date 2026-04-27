@@ -1,9 +1,10 @@
 # Projector Simulator
 
 Add-on de Blender que simula projetores de vídeo fisicamente plausíveis no Cycles.
-Pensado para arquitetos, cenógrafos e técnicos de mapping que precisam pré-visualizar
-projeções com parâmetros do mundo real (throw ratio, lens shift, ANSI lumens,
-temperatura de cor) sem dor de cabeça com node setup.
+Pensado para VJs, arquitetos, cenógrafos, designers de iluminação e técnicos de
+video mapping que precisam pré-visualizar projeções com parâmetros do mundo real
+(throw ratio, lens shift, ANSI lumens, temperatura de cor) sem dor de cabeça
+com node setup.
 
 | | |
 |---|---|
