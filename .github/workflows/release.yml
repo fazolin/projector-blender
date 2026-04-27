@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: ver
+        run: echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify bl_info matches tag
+        run: |
+          py_ver=$(python3 -c "import re,sys; t=open('projector_simulator/__init__.py').read(); m=re.search(r'\"version\"\s*:\s*\(([^)]+)\)', t); print('v' + '.'.join(x.strip() for x in m.group(1).split(',')))")
+          tag="${{ steps.ver.outputs.tag }}"
+          echo "bl_info version: $py_ver"
+          echo "git tag:         $tag"
+          if [ "$py_ver" != "$tag" ]; then
+            echo "::error::bl_info version ($py_ver) does not match tag ($tag). Bump projector_simulator/__init__.py before tagging."
+            exit 1
+          fi
+
+      - name: Build zip
+        run: |
+          mkdir -p dist
+          zip -r "dist/projector_simulator-${{ steps.ver.outputs.tag }}.zip" projector_simulator -x "*.pyc" -x "**/__pycache__/*"
+          ls -lh dist/
+
+      - name: Generate changelog
+        id: changelog
+        run: |
+          prev=$(git tag --sort=-creatordate | grep -v "^${{ steps.ver.outputs.tag }}$" | head -n1)
+          if [ -z "$prev" ]; then
+            range="HEAD"
+          else
+            range="$prev..HEAD"
+          fi
+          {
+            echo "log<<EOF"
+            git log "$range" --pretty=format:"- %s (%h)" --no-merges
+            echo
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: ${{ steps.ver.outputs.tag }}
+          body: |
+            ## Install
+            1. Download `projector_simulator-${{ steps.ver.outputs.tag }}.zip` below.
+            2. In Blender: `Edit > Preferences > Add-ons > Install from Disk...`
+            3. Enable **Lighting: Projector Simulator**.
+            4. Sidebar (N) in 3D view → tab **Projector**.
+
+            ## Changes
+            ${{ steps.changelog.outputs.log }}
+          files: dist/projector_simulator-${{ steps.ver.outputs.tag }}.zip
+          fail_on_unmatched_files: true
+          generate_release_notes: false

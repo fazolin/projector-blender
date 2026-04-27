@@ -1,0 +1,28 @@
+# Blender
+*.blend
+*.blend1
+*.blend2
+
+# Build artifacts
+*.zip
+build/
+dist/
+
+# Editor temp files
+*.tmp
+*.tmp.*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local agent state
+.claude/
