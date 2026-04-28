@@ -8,7 +8,7 @@
 build/
 dist/
 
-# Editor temp files
+# Editor / tool temp files
 *.tmp
 *.tmp.*
 
@@ -26,3 +26,6 @@ Thumbs.db
 
 # Local agent state
 .claude/
+
+# User-side assets dropped in the repo for testing — not part of the addon
+Meshy_AI_*/
